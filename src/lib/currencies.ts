@@ -112,22 +112,25 @@ export function formatPrice(
   });
 }
 
-export function formatNumber(amount: number, decimals = 2): string {
-  let formatter = numberFormatterCache.get(String(decimals));
+export function formatNumber(amount: number, decimals = 2, maxDecimals = decimals): string {
+  const cacheKey = `${decimals}:${maxDecimals}`;
+  let formatter = numberFormatterCache.get(cacheKey);
   if (!formatter) {
     formatter = new Intl.NumberFormat("en-US", {
       minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
+      maximumFractionDigits: maxDecimals,
     });
-    numberFormatterCache.set(String(decimals), formatter);
+    numberFormatterCache.set(cacheKey, formatter);
   }
   return formatter.format(amount);
 }
 
 export function formatQuantity(qty: number, assetType: string): string {
   if (assetType === "OPTION") return formatNumber(qty, 0);
-  const decimals = assetType === "CRYPTO" ? 7 : 2;
-  return formatNumber(qty, decimals);
+  // Holding quantities are stored as Decimal(28, 8). Capping crypto at 7 places
+  // rounded the 8th away, so 1 satoshi (0.00000001 BTC) rendered as "0.0000000".
+  if (assetType === "CRYPTO") return formatNumber(qty, 7, 8);
+  return formatNumber(qty, 2);
 }
 
 export function getLocaleDefaultCurrency(locale: Locale): string {

@@ -85,5 +85,13 @@ describe("currencies formatting", () => {
       expect(formatQuantity(5, "OPTION")).toBe("5");
       expect(formatQuantity(100.5, "STOCK")).toBe("100.50");
     });
+
+    it("keeps the 8th decimal of crypto quantities instead of rounding it away", () => {
+      // Holding.quantity is Decimal(28, 8); 1 satoshi must not render as zero.
+      expect(formatQuantity(0.00000001, "CRYPTO")).toBe("0.00000001");
+      expect(formatQuantity(0.12345678, "CRYPTO")).toBe("0.12345678");
+      expect(formatQuantity(-0.00000004, "CRYPTO")).toBe("-0.00000004");
+      expect(formatQuantity(2, "CRYPTO")).toBe("2.0000000");
+    });
   });
 });
